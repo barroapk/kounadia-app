@@ -6,6 +6,7 @@ import '../../models/coupon.dart' show Coupon, Leg;
 import '../../widgets/coupon_receipt.dart' show shareCoupon;
 import '../../l10n/tr.dart';
 import '../../models/v2.dart';
+import '../../services/ads.dart';
 import '../../services/analytics.dart';
 import '../../services/codes.dart';
 import '../../services/logo_cache.dart';
@@ -373,7 +374,12 @@ String v2CleanWhy(String w) => w
     .replaceAll('Nos analystes Expert', 'Nos analystes');
 
 /// « Pourquoi ce choix » : en bref, en français facile, avec les données visibles.
-void showV2Why(BuildContext context, V2Leg l) {
+Future<void> showV2Why(BuildContext context, V2Leg l) async {
+  await Ads.gate();
+  if (context.mounted) _showV2Why(context, l);
+}
+
+void _showV2Why(BuildContext context, V2Leg l) {
   final c = v2Color(l.r);
   final rows = <(String, String)>[
     if (l.score != null) ('Score', l.score!.replaceAll('-', ' - ')),
@@ -772,3 +778,79 @@ class V2CodeRow extends StatelessWidget {
 
 /// Message sans détail technique (connexion, données absentes…).
 const kV2Unavailable = 'Les données ne sont pas disponibles pour le moment. Tire vers le bas pour réessayer.';
+
+
+/// Coupon gratuit pour un non-abonné : cote et nombre de matchs visibles, matchs cachés jusqu'à la pub vidéo.
+class V2AdLockedCard extends StatelessWidget {
+  final String title;
+  final V2Coupon coupon;
+  final Color accent;
+  final VoidCallback onOpen;
+  V2AdLockedCard({super.key, required this.title, required this.coupon, required this.accent, required this.onOpen});
+
+  @override
+  Widget build(BuildContext context) {
+    final n = coupon.legs.length;
+    return Container(
+      margin: EdgeInsets.only(bottom: 18),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: K.card,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [BoxShadow(color: accent.withAlpha(K.dark ? 50 : 40), blurRadius: 18, offset: Offset(0, 6))],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Container(
+          padding: EdgeInsets.fromLTRB(18, 16, 16, 16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(colors: [accent, Color.lerp(accent, Colors.black, 0.28)!], begin: Alignment.topLeft, end: Alignment.bottomRight),
+          ),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                T(title.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Colors.white.withAlpha(220), fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+                SizedBox(height: 6),
+                Row(children: [
+                  Text('@${v2Num(coupon.odd)}', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900, height: 1)),
+                  SizedBox(width: 10),
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                    decoration: BoxDecoration(color: Colors.white.withAlpha(46), borderRadius: BorderRadius.circular(10)),
+                    child: Text('$n ${tr(n > 1 ? 'matchs' : 'match')}', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                  ),
+                  if (coupon.r != null) ...[SizedBox(width: 8), v2ResultBadge(coupon.r, solid: true)],
+                ]),
+              ]),
+            ),
+            Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 30),
+          ]),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(16, 14, 16, 16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: accent,
+                foregroundColor: Colors.white,
+                minimumSize: Size.fromHeight(50),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+              onPressed: onOpen,
+              icon: Icon(Icons.smart_display_rounded),
+              label: T('Voir le coupon · 1 courte pub', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+            ),
+            SizedBox(height: 6),
+            TextButton.icon(
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AccountScreen())),
+              icon: Icon(Icons.workspace_premium_rounded, color: Color(0xFFD4A017), size: 19),
+              label: T('Sans publicité avec Premium', style: TextStyle(color: K.text, fontWeight: FontWeight.w800)),
+            ),
+          ]),
+        ),
+      ]),
+    );
+  }
+}

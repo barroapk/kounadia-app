@@ -27,6 +27,8 @@ dependencies:
   # Temps forts des grands matchs : lecteur YouTube officiel dans l'app.
   webview_flutter: ^4.10.0
   webview_flutter_android: any
+  # Publicités (non-abonnés seulement) : Start.io.
+  startapp_sdk: ^1.0.1
 
 dev_dependencies:
   flutter_test:

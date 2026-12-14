@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/tr.dart';
 import '../../models/v2.dart';
 import '../../services/account.dart';
+import '../../services/ads.dart';
 import '../../services/codes.dart';
 import '../../services/v2_live.dart';
 import '../../services/v2_service.dart';
@@ -16,7 +17,10 @@ import 'v2_widgets.dart';
 final kFreeCats = <(String, String, Color)>[
   ('single', 'Single du jour', Color(0xFF16A34A)),
   ('free', 'Coupon gratuit', Color(0xFF0EA5E9)),
+  ('free2', 'Coupon gratuit · cote 2', Color(0xFF7C3AED)),
 ];
+// Coupons gratuits visibles après une pub vidéo (à chaque ouverture) ; le Single reste toujours visible.
+const kAdCats = {'free', 'free2'};
 final kVipCats = <(String, String, Color)>[
   ('vip1', 'Coupon VIP · Sûr', Color(0xFF059669)),
   ('vip2', 'Coupon VIP · cote 2', Color(0xFFD4A017)),
@@ -126,6 +130,35 @@ class _CouponDayScreenState extends State<CouponDayScreen> {
     );
   }
 
+  // Pub vidéo regardée jusqu'au bout : le coupon s'ouvre en plein écran (pub à revoir à chaque ouverture).
+  Future<void> _openWithAd(String key, String title, Color color, V2Coupon c, String day) async {
+    final ok = await Ads.rewarded();
+    if (!mounted) return;
+    if (!ok) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: T('Regarde la publicité jusqu\'au bout pour voir le coupon.')));
+      return;
+    }
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          backgroundColor: K.bg,
+          appBar: AppBar(title: T(title), backgroundColor: K.bg, foregroundColor: K.text, elevation: 0),
+          body: ValueListenableBuilder<int>(
+            valueListenable: V2Live.tick,
+            builder: (_, __, ___) => ListView(padding: EdgeInsets.fromLTRB(14, 8, 14, 40), children: [
+              V2CouponCard(title: title, coupon: c, accent: color, codeKey: key, codeDay: day),
+              T('18+ · Aucun gain garanti · Joue de manière responsable.',
+                  textAlign: TextAlign.center, style: TextStyle(color: K.muted, fontSize: 11.5)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _list(V2Data d, List<(String, String, Color)> cats, bool free) {
     final t = d.today;
     final monday = v2Monday(DateTime.now());
@@ -150,6 +183,14 @@ class _CouponDayScreenState extends State<CouponDayScreen> {
           ],
         ] else ...[
           for (final (key, title, color) in cats) ...[
+            if (free && kAdCats.contains(key) && t.coupons[key] != null && Ads.enabled)
+              V2AdLockedCard(
+                title: title,
+                coupon: t.coupons[key]!,
+                accent: color,
+                onOpen: () => _openWithAd(key, title, color, t.coupons[key]!, t.day),
+              )
+            else
             V2CouponCard(
               title: title,
               coupon: t.coupons[key],

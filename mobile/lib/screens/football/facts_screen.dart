@@ -4,6 +4,7 @@ import '../../services/primatips_service.dart';
 import '../../widgets/forecast_card.dart' show K, kMessage, hm, two;
 import '../../widgets/k_ui.dart';
 import '../pt_match_screen.dart';
+import '../../services/ads.dart';
 import '../../l10n/tr.dart';
 
 class FactsScreen extends StatefulWidget {
@@ -102,8 +103,10 @@ class _FactsScreenState extends State<FactsScreen> {
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14), side: BorderSide(color: K.border)),
         child: InkWell(
-          onTap: () => Navigator.push(
-              context, MaterialPageRoute(builder: (_) => PtMatchScreen(match: f.toMatch()))),
+          onTap: () async {
+            await Ads.gate();
+            if (context.mounted) await Navigator.push(context, MaterialPageRoute(builder: (_) => PtMatchScreen(match: f.toMatch())));
+          },
           child: Padding(
             padding: EdgeInsets.fromLTRB(14, 12, 14, 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../models/coupon.dart';
 import '../models/live_match.dart';
 import '../services/coupon_engine.dart';
+import '../services/ads.dart';
 import '../services/analytics.dart';
 import '../services/coupon_store.dart';
 import '../services/scores_service.dart';
@@ -215,10 +216,12 @@ class _CouponTabState extends State<CouponTab> with AutomaticKeepAliveClientMixi
     _snack('Coupon supprimé');
   }
 
-  void _open(Leg l) {
+  Future<void> _open(Leg l) async {
     final m = _byId[l.matchId];
     if (m == null) return;
-    Navigator.push(context, MaterialPageRoute(builder: (_) => PtMatchScreen(match: m)));
+    await Ads.gate();
+    if (!mounted) return;
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => PtMatchScreen(match: m)));
   }
 
   @override
