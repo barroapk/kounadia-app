@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../widgets/doc_view.dart';
 
 const _contact = 'pierreclavers56@gmail.com';
-const _maj = 'Dernière mise à jour : octobre 2026';
+const _maj = 'Dernière mise à jour : décembre 2026';
 
 /// Conditions d'utilisation.
 class TermsScreen extends StatelessWidget {
@@ -35,6 +35,11 @@ class TermsScreen extends StatelessWidget {
             '• Il est activé dès la validation du paiement.',
             "• Un paiement validé n'est pas remboursable, sauf erreur technique de notre part : contacte le support.",
             '• Le contenu Premium peut évoluer pour améliorer le service.',
+          ]),
+          DocSection('Mode gratuit et publicité', Icons.campaign_rounded, [
+            "• KOUNADIA est gratuit grâce à la publicité : en mode gratuit, une courte publicité s'affiche pour ouvrir certains contenus (coupons gratuits, infos des matchs).",
+            "• Refuser la publicité, c'est choisir Premium : aucune publicité pendant toute la durée de l'abonnement.",
+            "• À la fin de l'abonnement Premium, l'application revient au mode gratuit avec publicités.",
           ]),
           DocSection('6. Utilisation correcte', Icons.gpp_good_rounded, [
             "Il est interdit de copier, revendre ou diffuser à grande échelle les contenus de l'application, ou de tenter d'en perturber le fonctionnement.",
@@ -71,6 +76,13 @@ class PrivacyScreen extends StatelessWidget {
             '• Nous ne vendons jamais tes données.',
             '• Pour ton compte, nous ne demandons ni numéro de téléphone, ni pièce d\'identité.',
             "• Tes informations de paiement Mobile Money sont saisies chez notre partenaire de paiement, jamais dans l'application.",
+          ]),
+          DocSection('Publicité (mode gratuit)', Icons.campaign_rounded, [
+            "• En mode gratuit, les publicités sont fournies par notre partenaire Start.io (start.io).",
+            "• Pour choisir et mesurer les publicités, Start.io peut collecter des informations techniques : adresse IP, modèle et réglages du téléphone, opérateur, type de connexion ; et, si tu l'acceptes dans sa fenêtre de choix, des données avancées (applications installées, position approximative, capteurs).",
+            "• Ces informations sont traitées selon la politique de confidentialité de Start.io, disponible sur start.io.",
+            "• Tu peux refuser les données avancées dans la fenêtre de Start.io ; et tu peux éviter toute publicité avec Premium.",
+            "• Les abonnés Premium ne voient aucune publicité.",
           ]),
           DocSection('Pourquoi ces données', Icons.lightbulb_rounded, [
             '• Faire fonctionner ton compte et ton abonnement.',

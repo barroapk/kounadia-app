@@ -17,6 +17,8 @@ import '../widgets/welcome_card.dart';
 import '../widgets/facts_ticker.dart';
 import '../widgets/setup_card.dart';
 import 'account_screen.dart';
+import '../services/ads.dart';
+import '../widgets/ads_consent.dart';
 import '../l10n/tr.dart';
 import '../services/app_update.dart';
 import '../services/notif.dart';
@@ -88,6 +90,10 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     final auth = await maybeShowSetup(context);
     if (!mounted) return;
     await maybeShowWelcome(context);
+    // Mode gratuit (publicités) ou Premium : demandé une fois aux non-abonnés.
+    await Ads.init();
+    if (mounted && Ads.enabled && Ads.consent == null) await askAdsConsent(context);
+    if (!mounted) return;
     Notif.start();
     if (auth != null && mounted) {
       _ready = true;

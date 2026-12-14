@@ -6,7 +6,7 @@ import '../../models/coupon.dart' show Coupon, Leg;
 import '../../widgets/coupon_receipt.dart' show shareCoupon;
 import '../../l10n/tr.dart';
 import '../../models/v2.dart';
-import '../../services/ads.dart';
+import '../../widgets/ads_consent.dart';
 import '../../services/analytics.dart';
 import '../../services/codes.dart';
 import '../../services/logo_cache.dart';
@@ -375,8 +375,7 @@ String v2CleanWhy(String w) => w
 
 /// « Pourquoi ce choix » : en bref, en français facile, avec les données visibles.
 Future<void> showV2Why(BuildContext context, V2Leg l) async {
-  await Ads.gate();
-  if (context.mounted) _showV2Why(context, l);
+  if (await adGate(context) && context.mounted) _showV2Why(context, l);
 }
 
 void _showV2Why(BuildContext context, V2Leg l) {

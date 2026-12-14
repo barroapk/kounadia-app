@@ -4,6 +4,7 @@ import '../../l10n/tr.dart';
 import '../../models/v2.dart';
 import '../../services/account.dart';
 import '../../services/ads.dart';
+import '../../widgets/ads_consent.dart';
 import '../../services/codes.dart';
 import '../../services/v2_live.dart';
 import '../../services/v2_service.dart';
@@ -132,12 +133,19 @@ class _CouponDayScreenState extends State<CouponDayScreen> {
 
   // Pub vidéo regardée jusqu'au bout : le coupon s'ouvre en plein écran (pub à revoir à chaque ouverture).
   Future<void> _openWithAd(String key, String title, Color color, V2Coupon c, String day) async {
-    final ok = await Ads.rewarded();
+    // Mode gratuit pas encore accepté (ou refusé, puis Premium expiré) : on redemande.
+    if (Ads.consent != true) {
+      if (!await askAdsConsent(context) || !mounted) return;
+    }
+    final r = await Ads.rewarded();
     if (!mounted) return;
-    if (!ok) {
+    if (r != 1) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: T('Regarde la publicité jusqu\'au bout pour voir le coupon.')));
+        ..showSnackBar(SnackBar(
+            content: T(r == 0
+                ? 'Regarde la publicité jusqu\'au bout pour voir le coupon.'
+                : 'Aucune publicité disponible pour le moment. Réessaie dans un instant.')));
       return;
     }
     await Navigator.push(
@@ -182,7 +190,7 @@ class _CouponDayScreenState extends State<CouponDayScreen> {
                 V2CouponCard(title: title, coupon: d.history.first.coupons[key], accent: color),
           ],
         ] else ...[
-          for (final (key, title, color) in cats) ...[
+          for (final (key, title, color) in cats.where((x) => t.coupons[x.$1] != null)) ...[
             if (free && kAdCats.contains(key) && t.coupons[key] != null && Ads.enabled)
               V2AdLockedCard(
                 title: title,
