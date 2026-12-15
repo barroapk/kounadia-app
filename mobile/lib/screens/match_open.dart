@@ -3,6 +3,8 @@ import '../models/live_match.dart';
 import '../services/scores_service.dart';
 import '../widgets/premium_gate.dart';
 import 'pt_match_screen.dart';
+import '../services/ads.dart';
+import '../widgets/ads_consent.dart';
 
 /// Ouvre l'analyse d'un match (même accès Premium que depuis l'onglet Matchs).
 Future<void> openMatch(BuildContext context, LiveMatch m) async {
@@ -11,7 +13,17 @@ Future<void> openMatch(BuildContext context, LiveMatch m) async {
   await _openMatch(context, m);
 }
 
-Future<void> _openMatch(BuildContext context, LiveMatch m) => Navigator.push(
+Future<void> _openMatch(BuildContext context, LiveMatch m) async {
+  // Mode gratuit (téléphone) : l'analyse s'ouvre après une publicité. Premium : directement, sans pub.
+  if (Ads.enabled) {
+    if (!await adGate(context) || !context.mounted) return;
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => PtMatchScreen(match: m)));
+    return;
+  }
+  if (context.mounted) await _gated(context, m);
+}
+
+Future<void> _gated(BuildContext context, LiveMatch m) => Navigator.push(
     context,
     MaterialPageRoute(
         builder: (_) => PremiumGate(

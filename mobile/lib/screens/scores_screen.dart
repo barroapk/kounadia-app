@@ -16,6 +16,8 @@ import '../widgets/video_open.dart';
 import '../services/logo_cache.dart';
 import '../services/markets_service.dart';
 import 'pt_match_screen.dart';
+import '../services/ads.dart';
+import '../widgets/ads_consent.dart';
 import '../widgets/premium_gate.dart';
 import 'fav_leagues_screen.dart';
 import '../services/fav_leagues.dart';
@@ -695,6 +697,16 @@ class _ScoresScreenState extends State<ScoresScreen> with WidgetsBindingObserver
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(duration: Duration(seconds: 2), content: T("Pas d'analyse détaillée pour ce match : score et direct seulement.")));
+      return;
+    }
+    // Mode gratuit (téléphone) : l'analyse s'ouvre après une publicité. Premium : directement.
+    if (Ads.enabled) {
+      adGate(context).then((ok) {
+        if (!ok || !mounted) return;
+        Navigator.push(context, MaterialPageRoute(builder: (_) => PtMatchScreen(match: m))).then((_) {
+          if (mounted) setState(() {});
+        });
+      });
       return;
     }
     Navigator.push(context, MaterialPageRoute(builder: (_) => PremiumGate(
